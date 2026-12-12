@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FloatBook</string>
+    <string name="ime_name">FloatBook Pad</string>
+    <string name="ime_subtype_label">FloatBook Clips &amp; Notes</string>
+    <string name="accessibility_service_label">FloatBook Paste &amp; Edge Helper</string>
+    <string name="accessibility_service_description">Enables smooth 1-tap pasting into focused text fields across apps, clipboard sync, and optional Accessibility button launch for FloatBook.</string>
+</resources>

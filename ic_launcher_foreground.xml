@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- page block peeking out on the right -->
+    <path
+        android:pathData="M82,22 H87 V87 H82"
+        android:strokeColor="#D9D9D4"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round" />
+
+    <!-- cover -->
+    <path
+        android:fillColor="#0C0D10"
+        android:strokeColor="#F4F4F0"
+        android:strokeWidth="2.4"
+        android:pathData="M33,16 H79 Q84,16 84,21 V87 Q84,92 79,92 H33 Q28,92 28,87 V21 Q28,16 33,16 Z" />
+
+    <!-- black marble streaks on the cover -->
+    <path
+        android:strokeColor="#2A2D34"
+        android:strokeWidth="1.1"
+        android:pathData="M31,26 q10,4 18,-1 q9,-5 17,0 q7,4 15,0 M30,82 q10,-4 18,1 q9,5 17,0 q7,-4 16,-1" />
+
+    <!-- spine strip with stitching -->
+    <path
+        android:fillColor="#15171D"
+        android:pathData="M33,17 H37 V91 H33 Q30,91 30,88 V20 Q30,17 33,17 Z" />
+    <path
+        android:strokeColor="#8C9099"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M35.5,26 V27 M35.5,38 V39 M35.5,50 V51 M35.5,62 V63 M35.5,74 V75 M35.5,84 V85" />
+
+    <!-- white composition label -->
+    <path
+        android:fillColor="#FAFAF6"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1"
+        android:pathData="M46,40 H72 Q74,40 74,42 V66 Q74,68 72,68 H46 Q44,68 44,66 V42 Q44,40 46,40 Z" />
+
+    <!-- ruled lines on the label, inverted ink -->
+    <path
+        android:strokeColor="#101114"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:pathData="M49,48 H70 M49,54 H70 M49,60 H64" />
+
+    <!-- red margin line on the label -->
+    <path
+        android:strokeColor="#FF453A"
+        android:strokeWidth="1.4"
+        android:pathData="M48.5,42 V66" />
+
+    <!-- red bookmark ribbon -->
+    <path
+        android:fillColor="#FF453A"
+        android:pathData="M76,16 H82 V31 L79,27.5 L76,31 Z" />
+</vector>
