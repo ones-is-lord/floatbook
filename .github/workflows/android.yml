@@ -32,14 +32,50 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Build debug-signed APK
+      - name: Prepare release signing key
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          FLOATBOOK_KEYSTORE_BASE64: ${{ secrets.FLOATBOOK_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FLOATBOOK_KEYSTORE_BASE64" ]; then
+            echo "Missing FLOATBOOK_KEYSTORE_BASE64 Actions secret." >&2
+            exit 1
+          fi
+          printf '%s' "$FLOATBOOK_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/floatbook-release.jks"
+          echo "FLOATBOOK_KEYSTORE_FILE=$RUNNER_TEMP/floatbook-release.jks" >> "$GITHUB_ENV"
+
+      - name: Build debug APK
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         run: ./gradlew --no-daemon :app:assembleDebug
 
-      - name: Upload APK artifact
+      - name: Build signed release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          FLOATBOOK_KEYSTORE_PASSWORD: ${{ secrets.FLOATBOOK_KEYSTORE_PASSWORD }}
+          FLOATBOOK_KEY_PASSWORD: ${{ secrets.FLOATBOOK_KEY_PASSWORD }}
+        run: |
+          if [ -z "$FLOATBOOK_KEYSTORE_PASSWORD" ] || [ -z "$FLOATBOOK_KEY_PASSWORD" ]; then
+            echo "Missing release signing password Actions secrets." >&2
+            exit 1
+          fi
+          ./gradlew --no-daemon :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "FloatBook-${GITHUB_REF_NAME}.apk"
+
+      - name: Upload debug APK artifact
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
         uses: actions/upload-artifact@v4
         with:
-          name: FloatBook-${{ github.ref_name }}-debug-signed
+          name: FloatBook-${{ github.ref_name }}-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload signed release APK artifact
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: FloatBook-${{ github.ref_name }}-signed
+          path: FloatBook-${{ github.ref_name }}.apk
           if-no-files-found: error
 
       - name: Publish GitHub release
@@ -48,7 +84,16 @@ jobs:
         with:
           name: FloatBook ${{ github.ref_name }}
           body: |
-            Debug-signed APK for testing. This is not a production-signed release.
-            The runner-generated debug signing key is not preserved, so this APK may
-            not be accepted as an update to builds signed with another key.
-          files: app/build/outputs/apk/debug/app-debug.apk
+            APK signed with the persistent FloatBook release key. Future releases use
+            the same key so Android can install them as updates. Back up the keystore
+            and passwords securely; they are not included in this release.
+          files: FloatBook-${{ github.ref_name }}.apk
+
+      - name: Remove superseded debug-signed APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[].name' | grep -Fxq app-debug.apk; then
+            gh release delete-asset "$GITHUB_REF_NAME" app-debug.apk --yes
+          fi

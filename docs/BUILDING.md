@@ -17,26 +17,46 @@ cd floatbook
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-The release variant is unsigned unless a release signing configuration is supplied.
-Do not distribute that APK as an installable app. For a debug-signed APK suitable for
-testing or this repository's initial GitHub release:
+The release variant is signed when `FLOATBOOK_KEYSTORE_FILE`,
+`FLOATBOOK_KEYSTORE_PASSWORD`, and `FLOATBOOK_KEY_PASSWORD` are set in the environment.
+The keystore must contain the `floatbook` alias. Without those values, the release APK
+is unsigned and must not be distributed.
 
 ```bash
-./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-The debug APK is signed with the local Android debug key. It is not a production
-signature and may not be accepted as an update to an APK signed with another key.
-The GitHub release workflow creates a fresh debug key on its runner, so its APK is
-for testing and is not guaranteed to support updates from later workflow builds.
+For local signing, point `FLOATBOOK_KEYSTORE_FILE` at the private keystore file and
+provide both passwords through environment variables. Keep the keystore and its
+passwords backed up securely; do not commit them.
 
 ## GitHub build and release
 
-Pushes to `main` and version tags build the debug APK on GitHub Actions. Each run
-publishes the APK as a workflow artifact. Pushing a version tag such as `v1.3.0`
-also creates a GitHub release with that APK attached. The attached APK is
-debug-signed; use a configured, persistent release keystore before publishing a
-production build.
+Pushes to `main` build a debug APK for CI testing. Version tags build a signed release
+APK and attach it to the GitHub release. Configure these repository Actions secrets
+before publishing a tag:
+
+- `FLOATBOOK_KEYSTORE_BASE64`: base64-encoded keystore containing alias `floatbook`
+- `FLOATBOOK_KEYSTORE_PASSWORD`: keystore password
+- `FLOATBOOK_KEY_PASSWORD`: password for the `floatbook` key
+
+Use the same keystore and passwords for every release. Keep an offline backup: losing
+the signing key prevents future APKs from updating installations signed with it. The
+current debug-signed APK cannot be updated in place by this new signing key, so anyone
+who already installed that earlier build must uninstall it before installing the
+replacement.
+
+To create a new key, use a secure workstation and keep the generated file private:
+
+```bash
+keytool -genkeypair -v -keystore floatbook-release.jks -alias floatbook \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -w 0 floatbook-release.jks
+```
+
+Add the base64 output and passwords directly in the repository's **Settings →
+Secrets and variables → Actions**. Never paste them into issues, pull requests, or
+chat.
 
 ## Building on the phone itself
 

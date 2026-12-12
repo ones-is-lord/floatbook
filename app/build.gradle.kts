@@ -2,6 +2,15 @@ plugins {
     id("com.android.application")
 }
 
+val releaseKeystoreFile = providers.environmentVariable("FLOATBOOK_KEYSTORE_FILE").orNull
+val releaseKeystorePassword = providers.environmentVariable("FLOATBOOK_KEYSTORE_PASSWORD").orNull
+val releaseKeyPassword = providers.environmentVariable("FLOATBOOK_KEY_PASSWORD").orNull
+val releaseSigningConfigured = listOf(
+    releaseKeystoreFile,
+    releaseKeystorePassword,
+    releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.buddyapps.floatbook"
     compileSdk = 36
@@ -25,9 +34,23 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    signingConfigs {
+        if (releaseSigningConfigured) {
+            create("release") {
+                storeFile = file(requireNotNull(releaseKeystoreFile))
+                storePassword = requireNotNull(releaseKeystorePassword)
+                keyAlias = "floatbook"
+                keyPassword = requireNotNull(releaseKeyPassword)
+            }
+        }
+    }
+
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 }
