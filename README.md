@@ -65,11 +65,12 @@ and a floating pad can be pulled over any app without leaving what you were doin
 
 ## Build from source
 
-Requirements: JDK 17, Android SDK 36 (build-tools 36.0.0), Gradle 8.11+.
+Requirements: JDK 17 and Android SDK Platform 36 (Build-Tools 36.0.0). The Gradle
+wrapper downloads the required Gradle version.
 
 ```bash
-# from the repo root
-gradle :app:assembleDebug
+# from the repository root
+./gradlew :app:assembleDebug
 # APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 

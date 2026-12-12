@@ -17,7 +17,7 @@ welcome; please keep the following in mind.
 ## Workflow
 
 1. Fork / branch from `main`.
-2. Build: `gradle :app:assembleDebug`.
+2. Build: `./gradlew :app:assembleDebug`.
 3. Test on a device: onboarding, pad typing, font switching, floating pad, export to
    `.txt/.md/.json/.pdf`, and the About page.
 4. Open a pull request describing what changed and how you verified it.

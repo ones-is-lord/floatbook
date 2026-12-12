@@ -8,6 +8,8 @@ All notable changes to FloatBook. The app version lives in `app/build.gradle.kts
   third-party font notices, privacy statement and upcoming additions.
 - Repository restructured: README, LICENSE, CONTRIBUTING, CHANGELOG and a `docs/` set
   (features, architecture, design, building, privacy, fonts, roadmap).
+- Added the Gradle wrapper and GitHub Actions build/release workflow for debug-signed
+  APK distribution.
 - General-purpose wording: the app is framed as a notebook for all writing, not only
   clipboard work; hint text updated.
 

@@ -4,24 +4,39 @@
 
 - JDK 17
 - Android SDK Platform 36 and Build-Tools 36.0.0
-- Gradle 8.11+ (no wrapper is committed; any recent 8.x works)
+- Gradle 8.11.1 (downloaded by the committed Gradle wrapper)
 - Internet for the first dependency resolution (optional Shizuku client libraries)
 
 ## Desktop / CI build
 
 ```bash
-git clone <repo-url> floatbook
+git clone https://github.com/ones-is-lord/floatbook.git
 cd floatbook
-gradle :app:assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-Release build (unsigned unless you add a signing config in `app/build.gradle.kts`):
+The release variant is unsigned unless a release signing configuration is supplied.
+Do not distribute that APK as an installable app. For a debug-signed APK suitable for
+testing or this repository's initial GitHub release:
 
 ```bash
-gradle :app:assembleRelease
+./gradlew :app:assembleDebug
 ```
+
+The debug APK is signed with the local Android debug key. It is not a production
+signature and may not be accepted as an update to an APK signed with another key.
+The GitHub release workflow creates a fresh debug key on its runner, so its APK is
+for testing and is not guaranteed to support updates from later workflow builds.
+
+## GitHub build and release
+
+Pushes to `main` and version tags build the debug APK on GitHub Actions. Each run
+publishes the APK as a workflow artifact. Pushing a version tag such as `v1.3.0`
+also creates a GitHub release with that APK attached. The attached APK is
+debug-signed; use a configured, persistent release keystore before publishing a
+production build.
 
 ## Building on the phone itself
 
@@ -30,7 +45,7 @@ Gradle, then installed with the system package installer. The same commands work
 
 ```bash
 cd floatbook
-gradle :app:assembleDebug --offline
+./gradlew :app:assembleDebug --offline
 # install app/build/outputs/apk/debug/app-debug.apk
 ```
 
@@ -48,9 +63,9 @@ gradle :app:assembleDebug --offline
 ## Useful commands
 
 ```bash
-gradle :app:tasks              # list tasks
-gradle :app:lintDebug          # lint
-gradle :app:installDebug       # install over adb
+./gradlew :app:tasks              # list tasks
+./gradlew :app:lintDebug          # lint
+./gradlew :app:installDebug       # install over adb
 adb shell pm clear com.buddyapps.floatbook   # reset onboarding/prefs
 ```
 
